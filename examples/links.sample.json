@@ -1,0 +1,59 @@
+{
+ "source": "https://codesign.qq.com/app/design?team_id=000000",
+ "team_id": "000000",
+ "created": "2026-01-01 00:00:00",
+ "stats": {
+  "nodes": 5,
+  "folders": 1,
+  "prototypes": 2,
+  "boards": 2,
+  "others": 0,
+  "max_level": 2
+ },
+ "links": [
+  {
+   "id": "100000000000001",
+   "name": "示例原型A",
+   "type": "prototype",
+   "url": "https://codesign.qq.com/app/prototype/100000000000001/detail",
+   "dir": "示例项目/示例原型A",
+   "path": ["示例项目", "示例原型A"],
+   "level": 2,
+   "updated_at": null,
+   "pages_count": null
+  },
+  {
+   "id": "100000000000002",
+   "name": "示例设计稿B",
+   "type": "board",
+   "url": "https://codesign.qq.com/app/design/100000000000002/board",
+   "dir": "示例项目/示例设计稿B",
+   "path": ["示例项目", "示例设计稿B"],
+   "level": 2,
+   "updated_at": null,
+   "pages_count": null
+  },
+  {
+   "id": "100000000000003",
+   "name": "示例原型C",
+   "type": "prototype",
+   "url": "https://codesign.qq.com/app/prototype/100000000000003/detail",
+   "dir": "示例项目/子目录/示例原型C",
+   "path": ["示例项目", "子目录", "示例原型C"],
+   "level": 3,
+   "updated_at": null,
+   "pages_count": null
+  },
+  {
+   "id": "100000000000004",
+   "name": "示例设计稿D",
+   "type": "board",
+   "url": "https://codesign.qq.com/app/design/100000000000004/board",
+   "dir": "示例项目/子目录/示例设计稿D",
+   "path": ["示例项目", "子目录", "示例设计稿D"],
+   "level": 3,
+   "updated_at": null,
+   "pages_count": null
+  }
+ ]
+}
