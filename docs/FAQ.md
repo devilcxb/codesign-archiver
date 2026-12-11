@@ -3,10 +3,11 @@
 **Q：报 `Cannot navigate to invalid URL`，URL 前后带着引号？**
 从文档 / 聊天窗口复制命令时，英文引号常被转成中文全角引号（`‘` `’` `“` `”`），
 shell 会把它当成 URL 的一部分。脚本 1.0.1 起会自动剥除首尾引号与零宽字符，
-正常情况直接重跑即可；也可手动改用英文半角单引号，或干脆不加引号：
+正常情况直接重跑即可；也可手动把首尾统一成英文半角单引号。
+注意 zsh 下 URL 里的 `?` 会被当作通配符，**不能省略引号**：
 
 ```bash
-python3 save_page_full.py --design-tree https://codesign.qq.com/app/design?team_id=151122 --out ./saved_pages/tree
+python3 save_page_full.py --design-tree 'https://codesign.qq.com/app/design?team_id=151122' --out ./saved_pages/tree
 ```
 
 **Q：为什么点 `page.mhtml` 里的 tab 没反应？**
