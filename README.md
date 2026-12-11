@@ -37,6 +37,9 @@ pip install -r requirements.txt
 python3 save_page_full.py --version
 ```
 
+> 从文档 / 聊天窗口复制命令时留意引号：中文全角引号 `‘` `’` 会被 shell 当成 URL 的一部分。
+> 脚本会自动清理首尾引号与零宽字符（1.0.1 起），也可以直接不加引号。
+
 ## 三种模式
 
 ### 1. 单页面导出

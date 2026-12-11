@@ -86,6 +86,23 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(m.safe_name(" a b "), "a_b")
         self.assertEqual(m.safe_name(""), "state")
 
+    def test_clean_url_strips_wrappers(self):
+        good = "https://codesign.qq.com/app/design?team_id=000000"
+        # 复现真实故障：开头英文单引号 + 结尾中文全角引号 ‘
+        self.assertEqual(m.clean_url("'" + good + "‘"), good)
+        self.assertEqual(m.clean_url("‘" + good + "‘"), good)
+        self.assertEqual(m.clean_url("“" + good + "”"), good)
+        self.assertEqual(m.clean_url('"' + good + '"'), good)
+        self.assertEqual(m.clean_url("\u200b" + good + "\u200b"), good)
+        self.assertEqual(m.clean_url("  " + good + "  "), good)
+        self.assertEqual(m.clean_url(good), good)
+        self.assertEqual(m.require_http_url("'" + good + "‘"), good)
+
+    def test_require_http_url_rejects_invalid(self):
+        with self.assertRaises(SystemExit) as cm:
+            m.require_http_url("codesign.qq.com/app/design", "--design-tree 入口")
+        self.assertIn("中文引号", str(cm.exception))
+
 
 class TestBuildLinks(unittest.TestCase):
     def setUp(self):

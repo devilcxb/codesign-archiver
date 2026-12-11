@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- 修复从文档 / 聊天窗口复制命令时混入中文全角引号（`‘` / `’` / `“` / `”`）导致的
+  `Cannot navigate to invalid URL`。
+- 新增 `clean_url()` / `require_http_url()`：自动剥除首尾引号与零宽字符，
+  非法地址给出明确中文提示而不是一整段 Playwright 调用栈。
+- 覆盖 `--design-tree`、位置参数 `url`、`--cdp` 与清单内的 URL；离线单测增至 14 项。
+
 ## 1.0.0
 
 首个可提交到 GitHub 的工程版本。

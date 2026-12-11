@@ -143,6 +143,31 @@ def log(msg: str = "") -> None:
     print(f"[{datetime.now():%H:%M:%S}] {msg}", flush=True)
 
 
+# 从 IM / 文档复制命令时，首尾引号常被转成中文引号，shell 会把它当成参数内容
+URL_WRAPPERS = "'\"‘’“”`\u200b\u200c\u200d\ufeff\u00a0"
+
+
+def clean_url(s: str) -> str:
+    """剥除 URL 首尾的引号（含中文全角引号）与零宽 / 不可见字符。"""
+    s = str(s or "")
+    for _ in range(8):
+        t = s.strip().strip(URL_WRAPPERS).strip()
+        if t == s:
+            break
+        s = t
+    return s
+
+
+def require_http_url(s: str, label: str = "URL") -> str:
+    s = clean_url(s)
+    if not s.startswith(("http://", "https://")):
+        sys.exit(
+            f"{label} 不是合法的 http(s) 地址：{s!r}\n"
+            "  提示：从文档 / 聊天窗口复制命令时，首尾引号容易被转成中文引号 ‘ ’ “ ”；\n"
+            "        shell 会把它当成 URL 的一部分。请改用英文半角引号，或直接不加引号。")
+    return s
+
+
 def safe_name(s: str, maxlen: int = 60) -> str:
     s = re.sub(r"[\r\n\t]+", " ", s or "").strip()
     s = re.sub(r"[^\w\u4e00-\u9fa5\-\.\[\]（）() ]+", "_", s)
@@ -1720,7 +1745,7 @@ python3 save_page_full.py 'https://codesign.qq.com/app/design/<id>/board' --out 
         a = self.args
         # --from-links X --refresh-links：入口未显式给出时，复用清单里记录的 source
         if a.refresh_links and a.from_links and not a.design_tree:
-            a.design_tree = (self.load_links() or {}).get("source", "")
+            a.design_tree = clean_url((self.load_links() or {}).get("source", ""))
         if a.design_tree and (not a.from_links or a.refresh_links):
             doc = self.generate_links()
             if doc is None:
@@ -1756,7 +1781,7 @@ python3 save_page_full.py 'https://codesign.qq.com/app/design/<id>/board' --out 
                 target = self.out / Path(*parts)
                 log(f"  · 同名目录冲突，改用 {lk['dir']}_{lk['type']}")
             log(f"[{i}/{len(todo)}] {lk['type']:<9} {lk['dir']}")
-            a2.url = lk["url"]
+            a2.url = clean_url(lk["url"])
             a2.keep_session = True          # 共享会话副本，最后由本类统一清理
             if not a2.session_dir:
                 a2.session_dir = str(Path(tempfile.gettempdir()) /
@@ -1780,7 +1805,9 @@ python3 save_page_full.py 'https://codesign.qq.com/app/design/<id>/board' --out 
     # ------------------------------------------------ 爬树内核
     def crawl(self) -> dict | None:
         a = self.args
-        src_url = a.design_tree
+        src_url = require_http_url(a.design_tree, "--design-tree 入口")
+        if src_url != a.design_tree:
+            log(f"  · 已自动清理入口 URL 首尾多余字符：{a.design_tree!r} -> {src_url}")
         q = urlparse(src_url)
         team_id = re.search(r"team_id=(\d+)", q.query)
         team_id = team_id.group(1) if team_id else "0"
@@ -1899,8 +1926,17 @@ def main() -> int:
     ap.add_argument("--full-profile", action="store_true",
                     help="连同 IndexedDB / 缓存一起复制（慢，仅在登录态存于 IndexedDB 时需要）")
     a = ap.parse_args()
+    # 容错：复制命令时混入的中文引号 / 零宽字符，在这里统一剥掉
+    raw_url, raw_tree = a.url, a.design_tree
+    a.url = clean_url(a.url)
+    a.design_tree = clean_url(a.design_tree)
+    a.cdp = clean_url(a.cdp)
+    if a.url != raw_url or a.design_tree != raw_tree:
+        log("  · 已自动清理参数首尾多余字符（中文引号 / 零宽字符）")
 
     if a.design_tree or a.from_links:
+        if a.design_tree:
+            a.design_tree = require_http_url(a.design_tree, "--design-tree 入口")
         if a.out:
             out = Path(a.out).expanduser().resolve()
         else:
@@ -1911,8 +1947,9 @@ def main() -> int:
         log(f"输出目录：{out}")
         return DesignTreeRunner(a, out).run()
 
-    if not a.url.startswith("http"):
+    if not a.url:
         sys.exit("请提供完整的 http(s) 地址，或用 --design-tree / --from-links")
+    a.url = require_http_url(a.url, "页面地址")
     if a.out:
         out = Path(a.out).expanduser().resolve()
     else:
